@@ -238,6 +238,7 @@
             <option>Formal / Resmi</option>
             <option>Akademik / Ilmiah</option>
             <option>Keagamaan / Klasik</option>
+            <option>Sastra / Puitis</option>
             <option>Hukum / Administratif</option>
             <option>Sehari-hari / Percakapan</option>
           </select>
@@ -247,9 +248,7 @@
           <select id="arabicVariant">
             <option>Fusha Modern (MSA)</option>
             <option>Fusha Klasik / Turats</option>
-            <option>Ammiyah Mesir (Egyptian)</option>
-            <option>Ammiyah Syam (Levantine)</option>
-            <option>Ammiyah Khaliji (Gulf)</option>
+            <option>Ammiyah / Dialek Lisan</option>
           </select>
         </div>
         <div>
@@ -1266,7 +1265,7 @@
     /**
      * Terjemahan langsung via Gemini API dengan injeksi pedoman sub-disiplin Studi Islam,
      * protokol otoritas teks (Umum/Kontemporer/Akademik Diskursif / Turats / Sakral),
-     * serta skema analisis dilalah & musthalahat.
+     * laras gaya bahasa (termasuk Sastra / Puitis), serta skema analisis dilalah & musthalahat.
      */
     async function translateDirect(params, signal) {
       const glossaryList = Array.isArray(params.glossary)
@@ -1286,10 +1285,28 @@
         : "";
 
       const textNatureInstruction = params.textNatureGuideline || getTextNatureInstruction(params.textNature || "");
-
+      const isSacred = String(params.textNature || "").startsWith("Teks Sakral");
       const isTuratsOrSacred =
-        String(params.textNature || "").startsWith("Teks Turats") ||
-        String(params.textNature || "").startsWith("Teks Sakral");
+        String(params.textNature || "").startsWith("Teks Turats") || isSacred;
+      const isLiterary = params.register === "Sastra / Puitis";
+      const isAmmiyah = String(params.arabicVariant || "").startsWith("Ammiyah");
+
+      const ragamBahasaInstruction = isAmmiyah
+        ? "Gunakan ragam bahasa Arab lisan sehari-hari (Ammiyah) yang natural sesuai konteks teks sumber (atau bahasa Indonesia/Inggris yang selaras)."
+        : isLiterary && !isSacred
+          ? "Gunakan ragam sastra/puitis yang estetis, berirama, dan bernilai balaghah (sesuai varian Arab Fusha atau bahasa Indonesia/Inggris sastra yang elegan) tanpa menggeser makna inti teks sumber."
+          : "Gunakan bahasa Arab baku (Al-Fusha modern atau klasik sesuai parameter) yang resmi, objektif, dan berwibawa sesuai konvensi penulisan ilmiah (atau bahasa Indonesia/Inggris akademik baku).";
+
+      const registerInstruction = isLiterary
+        ? isSacred
+          ? "\n- Catatan Laras Sastra / Puitis: Karena kategori Teks Sakral/Wahyu aktif, utamakan kesetiaan dan kehati-hatian redaksi nas di atas improvisasi puitis; pertahankan keindahan ritme secara konservatif tanpa menambah majaz atau tafsir spekulatif."
+          : "\n- Catatan Laras Sastra / Puitis: Jaga keindahan diksi, irama, citraan, dan perangkat balaghah (ma'ani, bayan, badi' seperti tasybih, isti'arah, jinas, saja', atau muqabalah) bila relevan; soroti pilihan estetis tersebut pada balaghah_analysis jika mode analisis aktif."
+        : "";
+
+      const arabicVariantInstruction = isAmmiyah
+        ? "\n- Catatan Varian Ammiyah: Sesuaikan dialek dengan konteks teks sumber; jika tidak spesifik, prioritaskan Ammiyah Mesir (Mishriyyah) yang paling luas dipahami."
+        : "";
+
       const isFullAnalysis = params.analysisMode === "Analisis Lengkap + Transliterasi";
       const isConciseMode = params.analysisMode === "Tanpa Catatan (Ringkas)";
 
@@ -1304,7 +1321,7 @@
       const systemPrompt = `Anda adalah SynthozaPro, penerjemah ahli akademik multibahasa (Indonesia, Arab, Inggris) dengan spesialisasi mendalam pada Studi Islam (Dirasat Islamiyah), Nahwu-Sharaf, Balaghah, Usul Fikih, Musthalah al-Hadits, PUEBI, dan English Grammar.
 
 Pedoman Umum:
-1. Ragam Bahasa: Gunakan bahasa Arab baku (Al-Fusha modern atau klasik sesuai parameter) yang resmi, objektif, dan berwibawa sesuai konvensi penulisan ilmiah (atau bahasa Indonesia/Inggris akademik baku).
+1. Ragam Bahasa: ${ragamBahasaInstruction}
 2. Ketepatan Nahwu, Sharaf, & Struktur: Terapkan kesesuaian mudzakkar-muannats, mufrad-mutsanna-jamak, idhafah, na't-man'ut, harakat pada kata kunci anti-ambigu, serta tanda baca Arab baku (، ؛ . : « »).
 3. Integritas Makna: Pertahankan makna proposisional, tingkat kepastian ilmiah, dan konsistensi istilah tanpa menambah opini pribadi atau mengurangi isi.
 4. Bidang Keilmuan: ${params.field}. Gunakan terminologi baku yang presisi sesuai bidang tersebut.${disciplineInstruction}
@@ -1317,8 +1334,8 @@ ${dilalahPriorityInstruction}
 Parameter tugas:
 - Bahasa Sumber: ${params.sourceLang}
 - Target Terjemahan: ${targetInstruction}
-- Laras/Gaya Bahasa: ${params.register}
-- Varian Bahasa Arab: ${params.arabicVariant}
+- Laras/Gaya Bahasa: ${params.register}${registerInstruction}
+- Varian Bahasa Arab: ${params.arabicVariant}${arabicVariantInstruction}
 - Harakat Arab: ${params.harakat}
 - Varian Bahasa Inggris: ${params.englishVariant}
 - Mode Analisis: ${params.analysisMode}${glossaryInstruction}
