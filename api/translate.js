@@ -210,6 +210,24 @@ function buildSystemPrompt(config) {
 
   const isFullAnalysis = config.analysisMode === "Analisis Lengkap + Transliterasi";
   const isConciseMode = config.analysisMode === "Tanpa Catatan (Ringkas)";
+  const isLiterary = config.register === "Sastra / Puitis";
+  const isAmmiyah = String(config.arabicVariant || "").startsWith("Ammiyah");
+
+  const ragamBahasaInstruction = isAmmiyah
+    ? "Gunakan ragam bahasa Arab lisan sehari-hari (Ammiyah) yang natural sesuai konteks teks sumber (atau bahasa Indonesia/Inggris yang selaras)."
+    : isLiterary && !config.natureMeta.isSacred
+      ? "Gunakan ragam sastra/puitis yang estetis, berirama, dan bernilai balaghah (sesuai varian Arab Fusha atau bahasa Indonesia/Inggris sastra yang elegan) tanpa menggeser makna inti teks sumber."
+      : "Gunakan bahasa Arab baku (Al-Fusha modern atau klasik sesuai parameter) yang resmi, objektif, dan berwibawa sesuai konvensi penulisan ilmiah (atau bahasa Indonesia/Inggris akademik baku).";
+
+  const registerInstruction = isLiterary
+    ? config.natureMeta.isSacred
+      ? "\n- Catatan Laras Sastra / Puitis: Karena kategori Teks Sakral/Wahyu aktif, utamakan kesetiaan dan kehati-hatian redaksi nas di atas improvisasi puitis; pertahankan keindahan ritme secara konservatif tanpa menambah majaz atau tafsir spekulatif."
+      : "\n- Catatan Laras Sastra / Puitis: Jaga keindahan diksi, irama, citraan, dan perangkat balaghah (ma'ani, bayan, badi' seperti tasybih, isti'arah, jinas, saja', atau muqabalah) bila relevan; soroti pilihan estetis tersebut pada balaghah_analysis jika mode analisis aktif."
+    : "";
+
+  const arabicVariantInstruction = isAmmiyah
+    ? "\n- Catatan Varian Ammiyah: Sesuaikan dialek dengan konteks teks sumber; jika tidak spesifik, prioritaskan Ammiyah Mesir (Mishriyyah) yang paling luas dipahami."
+    : "";
 
   const dilalahPriorityInstruction = isConciseMode
     ? "Mode ringkas aktif: kosongkan field analisis kecuali peringatan etis wajib pada Teks Sakral di translator_notes."
@@ -222,7 +240,7 @@ function buildSystemPrompt(config) {
   return `Anda adalah SynthozaPro, penerjemah ahli akademik multibahasa (Indonesia, Arab, Inggris) dengan spesialisasi mendalam pada Studi Islam (Dirasat Islamiyah), Nahwu-Sharaf, Balaghah, Usul Fikih, Musthalah al-Hadits, PUEBI, dan English Grammar.
 
 Pedoman Umum:
-1. Ragam Bahasa: Gunakan bahasa Arab baku (Al-Fusha modern atau klasik sesuai parameter) yang resmi, objektif, dan berwibawa sesuai konvensi penulisan ilmiah (atau bahasa Indonesia/Inggris akademik baku).
+1. Ragam Bahasa: ${ragamBahasaInstruction}
 2. Ketepatan Nahwu, Sharaf, & Struktur: Terapkan kesesuaian mudzakkar-muannats, mufrad-mutsanna-jamak, idhafah, na't-man'ut, harakat pada kata kunci anti-ambigu, serta tanda baca Arab baku (، ؛ . : « »).
 3. Integritas Makna: Pertahankan makna proposisional, tingkat kepastian ilmiah, dan konsistensi istilah tanpa menambah opini pribadi atau mengurangi isi.
 4. Bidang Keilmuan: ${config.field}. Gunakan terminologi baku yang presisi sesuai bidang tersebut.${disciplineInstruction}
@@ -235,8 +253,8 @@ ${dilalahPriorityInstruction}
 Parameter tugas:
 - Bahasa Sumber: ${config.sourceLang}
 - Target Terjemahan: ${targetInstruction}
-- Laras/Gaya Bahasa: ${config.register}
-- Varian Bahasa Arab: ${config.arabicVariant}
+- Laras/Gaya Bahasa: ${config.register}${registerInstruction}
+- Varian Bahasa Arab: ${config.arabicVariant}${arabicVariantInstruction}
 - Harakat Arab: ${config.harakat}
 - Varian Bahasa Inggris: ${config.englishVariant}
 - Mode Analisis: ${config.analysisMode}${glossaryInstruction}
