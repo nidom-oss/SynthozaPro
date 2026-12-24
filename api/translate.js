@@ -69,7 +69,7 @@ const ALLOWED_FIELDS = new Set([
 ]);
 
 const ALLOWED_TEXT_NATURES = new Set([
-  "Umum / Akademik Diskursif",
+  "Umum/Kontemporer/Akademik Diskursif",
   "Teks Turats / Kitab Ulama (Syarh, Hasyiyah, Fatwa)",
   "Teks Sakral / Wahyu (Ayat Al-Qur'an & Hadis)"
 ]);
@@ -96,7 +96,7 @@ function sanitizeOption(value, fallback, maxLen = 80) {
 function resolveTextNature(rawNature) {
   const safeNature = ALLOWED_TEXT_NATURES.has(rawNature)
     ? rawNature
-    : "Umum / Akademik Diskursif";
+    : "Umum/Kontemporer/Akademik Diskursif";
 
   if (safeNature.startsWith("Teks Sakral / Wahyu")) {
     return {
@@ -128,7 +128,7 @@ function resolveTextNature(rawNature) {
     isSacred: false,
     isTurats: false,
     instruction:
-      "KATEGORI UMUM / AKADEMIK DISKURSIF: Gunakan gaya bahasa ilmiah/akademik yang jernih, proporsional, dan objektif sesuai konteks teks sumber."
+      "KATEGORI UMUM/KONTEMPORER/AKADEMIK DISKURSIF: Gunakan gaya bahasa modern/kontemporer maupun ilmiah/akademik yang jernih, proporsional, dan objektif sesuai konteks teks sumber."
   };
 }
 
