@@ -285,7 +285,7 @@
             <option>Ekonomi</option>
             <option>Sosial</option>
             <option>Politik</option>
-            <optgroup label="Studi Islam (Dirasat Islamiyah)">
+            <optgroup label="Dirasat Islamiyah">
               <option>Tafsir &amp; Ulumul Qur'an</option>
               <option>Ilmu Hadis &amp; Musthalah</option>
               <option>Fikih &amp; Usul Fikih</option>
@@ -300,7 +300,7 @@
         <div>
           <label for="textNature">Kategori / Otoritas Teks</label>
           <select id="textNature">
-            <option value="Umum / Akademik Diskursif">Umum / Akademik Diskursif</option>
+            <option value="Umum/Kontemporer/Akademik Diskursif">Umum/Kontemporer/Akademik Diskursif</option>
             <option value="Teks Turats / Kitab Ulama (Syarh, Hasyiyah, Fatwa)">Teks Turats / Kitab Ulama (Syarh, Hasyiyah, Fatwa)</option>
             <option value="Teks Sakral / Wahyu (Ayat Al-Qur'an &amp; Hadis)">Teks Sakral / Wahyu (Ayat Al-Qur'an &amp; Hadis)</option>
           </select>
@@ -548,7 +548,7 @@
         sourceLang: "ID",
         targetLang: "AR",
         field: "Pendidikan",
-        textNature: "Umum / Akademik Diskursif",
+        textNature: "Umum/Kontemporer/Akademik Diskursif",
         register: "Akademik / Ilmiah",
         arabicVariant: "Fusha Modern (MSA)",
         analysisMode: "Sertakan Jika Relevan"
@@ -570,7 +570,7 @@
         sourceLang: "EN",
         targetLang: "ID",
         field: "Sejarah & Pemikiran Islam",
-        textNature: "Umum / Akademik Diskursif",
+        textNature: "Umum/Kontemporer/Akademik Diskursif",
         register: "Akademik / Ilmiah",
         arabicVariant: "Fusha Modern (MSA)",
         analysisMode: "Analisis Lengkap + Transliterasi"
@@ -654,7 +654,7 @@
 - Terapkan strategi foreignization terkendali untuk istilah kunci teknis (musthalahat) dengan menyertakan transliterasi baku di dalam tanda kurung bila relevan (mis. al-istihsan, al-'illah, al-maslahah al-mursalah).
 - Catat secara objektif pada analisis/catatan penerjemah jika terdapat nuansa perbedaan mazhab (Hanafi, Maliki, Syafi'i, Hanbali, atau aliran kalam/usul tertentu) yang memengaruhi pilihan makna.`;
       }
-      return "KATEGORI UMUM / AKADEMIK DISKURSIF: Gunakan gaya bahasa ilmiah/akademik yang jernih, proporsional, dan objektif sesuai konteks teks sumber.";
+      return "KATEGORI UMUM/KONTEMPORER/AKADEMIK DISKURSIF: Gunakan gaya bahasa modern/kontemporer maupun ilmiah/akademik yang jernih, proporsional, dan objektif sesuai konteks teks sumber.";
     }
 
     // Modal API Key
@@ -1026,7 +1026,7 @@
         const div = document.createElement("div");
         div.className = "list-item";
         const fieldLabel = item.field || "Umum / Otomatis";
-        const natureLabel = item.textNature || "Umum / Akademik Diskursif";
+        const natureLabel = item.textNature || "Umum/Kontemporer/Akademik Diskursif";
         const srcLangLabel = item.detected_lang || item.sourceLang || "-";
         const tgtLangLabel = item.targetLang || "-";
         div.innerHTML = `
@@ -1047,7 +1047,10 @@
           if (item.targetLang) $("targetLang").value = item.targetLang;
           if (item.field) $("fieldSelect").value = item.field;
           if (item.textNature) {
-            $("textNature").value = item.textNature;
+            const mappedNature = item.textNature === "Umum / Akademik Diskursif"
+              ? "Umum/Kontemporer/Akademik Diskursif"
+              : item.textNature;
+            $("textNature").value = mappedNature;
             updateTextNatureUI();
           }
           updateCounter();
@@ -1112,7 +1115,7 @@
             sourceLangDisplay,
             targetLangDisplay,
             item.field || "Umum / Otomatis",
-            item.textNature || "Umum / Akademik Diskursif",
+            item.textNature || "Umum/Kontemporer/Akademik Diskursif",
             item.source || "",
             primaryTranslation,
             res.syntax_analysis || "",
@@ -1262,7 +1265,8 @@
 
     /**
      * Terjemahan langsung via Gemini API dengan injeksi pedoman sub-disiplin Studi Islam,
-     * protokol otoritas teks (Umum / Turats / Sakral), serta skema analisis dilalah & musthalahat.
+     * protokol otoritas teks (Umum/Kontemporer/Akademik Diskursif / Turats / Sakral),
+     * serta skema analisis dilalah & musthalahat.
      */
     async function translateDirect(params, signal) {
       const glossaryList = Array.isArray(params.glossary)
