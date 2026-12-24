@@ -143,6 +143,78 @@
     .api-link:hover { text-decoration: underline; }
     .key-status { font-size: 0.78rem; margin-top: 6px; color: var(--muted); }
     .key-status.ok { color: var(--accent); font-weight: 600; }
+    .header-manual-btn { display: inline-flex; align-items: center; gap: 6px; }
+    .header-manual-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+    .modal-manual {
+      max-width: 980px;
+      width: 100%;
+      height: 88vh;
+      height: 88dvh;
+      max-height: 900px;
+      display: flex;
+      flex-direction: column;
+      padding: 16px;
+      gap: 10px;
+    }
+    .manual-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .manual-header h2 { margin-bottom: 2px; }
+    .modal .manual-subtitle { font-size: 0.8rem; color: var(--muted); margin: 0; }
+    .manual-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .btn-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+    .btn-link:hover { border-color: var(--accent); }
+    .btn-link.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-link.primary:hover { background: var(--accent-hover); }
+    .manual-viewer-wrap {
+      flex: 1;
+      min-height: 300px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--surface-2);
+    }
+    .manual-iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      background: #ffffff;
+    }
+    .manual-note {
+      font-size: 0.76rem;
+      color: var(--muted);
+      line-height: 1.45;
+      text-align: center;
+    }
+    .footer-sep { margin: 0 8px; opacity: 0.6; }
+    .footer-link { color: var(--accent); font-weight: 600; text-decoration: none; }
+    .footer-link:hover { text-decoration: underline; }
+    @media (max-width: 640px) {
+      .modal-manual { height: 92vh; height: 92dvh; padding: 12px; }
+      .manual-toolbar { width: 100%; }
+      .manual-toolbar .btn-link,
+      .manual-toolbar button { flex: 1 1 auto; text-align: center; font-size: 0.8rem; padding: 7px 10px; }
+    }
     .header-key-badge { font-size: 0.74rem; font-weight: 600; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); display: inline-flex; align-items: center; gap: 6px; }
     .header-key-badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
     .header-key-badge.ok { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
@@ -211,6 +283,13 @@
       </div>
       <div class="header-actions">
         <span id="headerKeyStatus" class="header-key-badge" title="Status koneksi API Key">Mode Server</span>
+        <button id="openManualBtn" class="header-manual-btn" type="button" title="Buka Buku Pedoman SynthozaPro (PDF)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+          </svg>
+          <span>Pedoman</span>
+        </button>
         <button id="openApiKeyBtn" type="button">API Key</button>
         <select id="accentSelect" aria-label="Pilih Aksen Warna" style="width:auto;">
           <option value="emerald">Emerald Teal</option>
@@ -407,6 +486,8 @@
 
     <footer>
       &copy; <span id="copyrightYear">2026</span> <strong>SynthozaPro</strong> by nidom hamami. Hak cipta dilindungi.
+      <span class="footer-sep" aria-hidden="true">&bull;</span>
+      <a id="footerManualLink" class="footer-link" href="#pedoman">Buku Pedoman (ID · AR · EN)</a>
     </footer>
   </div>
 
@@ -429,9 +510,85 @@
     </div>
   </div>
 
+  <!-- Modal Pratinjau Buku Pedoman PDF (ID · AR · EN) -->
+  <div id="manualModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="manualModalTitle">
+    <div class="modal modal-manual">
+      <div class="manual-header">
+        <div>
+          <h2 id="manualModalTitle">Buku Pedoman SynthozaPro</h2>
+          <p class="manual-subtitle">Edisi Trilingual (Indonesia · <span class="arabic-inline">العربية</span> · English)</p>
+        </div>
+        <div class="manual-toolbar">
+          <a id="manualOpenTabLink" class="btn-link" href="#" target="_blank" rel="noopener noreferrer">Buka Tab Baru</a>
+          <a id="manualDownloadLink" class="btn-link primary" href="#" download="Buku Pedoman SynthozaPro Ind-Ar-Eng.pdf">Unduh PDF</a>
+          <button id="closeManualBtn" type="button" aria-label="Tutup jendela buku pedoman">Tutup</button>
+        </div>
+      </div>
+      <div class="manual-viewer-wrap">
+        <iframe id="manualPdfFrame" class="manual-iframe" title="Pratinjau Buku Pedoman SynthozaPro (PDF)" loading="lazy"></iframe>
+        <div id="manualFallbackMsg" class="hidden" style="height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px; text-align:center; gap:10px; color:var(--muted);">
+          <strong style="color:var(--text); font-size:0.95rem;">Pratinjau PDF lokal tidak tersedia di mode Preview Canvas</strong>
+          <p style="max-width:460px; font-size:0.84rem; line-height:1.5; margin:0;">
+            Mode Preview hanya mendukung satu file HTML mandiri tanpa file PDF lokal di sampingnya.
+            Untuk menguji langsung di sini, unggah PDF ke <strong>Google Drive</strong> lalu tempel link berbaginya ke variabel <code>MANUAL_PDF_URL</code> di dalam kode.
+          </p>
+        </div>
+      </div>
+      <div class="manual-note">
+        Jika pratinjau PDF tidak tampil (umum pada sebagian peramban ponsel), gunakan tombol <strong>Buka Tab Baru</strong> atau <strong>Unduh PDF</strong> di kanan atas.
+      </div>
+    </div>
+  </div>
+
   <script>
     const FALLBACK_API_URL = "";
     const API_URL = FALLBACK_API_URL || "/api/translate";
+
+    /**
+     * Tautan berkas PDF Buku Pedoman SynthozaPro (ID · AR · EN).
+     * Menggunakan tautan Google Drive yang otomatis dikonversi oleh resolveManualUrls()
+     * untuk pratinjau di dalam modal (/preview), tab baru (/view), dan unduhan langsung.
+     */
+    const MANUAL_PDF_URL = "https://drive.google.com/file/d/1zBGLjVMlwpTjbocSF2JqB75YVYkjpk9W/view?usp=sharing";
+
+    /**
+     * Menormalisasi tautan PDF agar mendukung berkas relatif/lokal, URL langsung,
+     * serta tautan berbagi Google Drive (/view -> /preview & uc?export=download).
+     */
+    function resolveManualUrls(rawUrl) {
+      const trimmed = String(rawUrl || "").trim();
+      if (!trimmed) {
+        return { previewUrl: "", openUrl: "", downloadUrl: "", isExternal: false };
+      }
+
+      const driveMatch =
+        trimmed.match(/drive\.google\.com\/file\/d\/([^/?#]+)/i) ||
+        trimmed.match(/drive\.google\.com\/open\?id=([^&#]+)/i);
+      if (driveMatch && driveMatch[1]) {
+        const fileId = encodeURIComponent(driveMatch[1]);
+        return {
+          previewUrl: `https://drive.google.com/file/d/${fileId}/preview`,
+          openUrl: `https://drive.google.com/file/d/${fileId}/view`,
+          downloadUrl: `https://drive.google.com/uc?export=download&id=${fileId}`,
+          isExternal: true
+        };
+      }
+
+      let safeUrl = trimmed;
+      try {
+        safeUrl = encodeURI(decodeURI(trimmed));
+      } catch {
+        safeUrl = trimmed;
+      }
+
+      const hasHash = safeUrl.includes("#");
+      return {
+        previewUrl: hasHash ? safeUrl : `${safeUrl}#view=FitH`,
+        openUrl: safeUrl,
+        downloadUrl: safeUrl,
+        isExternal: /^https?:\/\//i.test(safeUrl)
+      };
+    }
 
     // Rantai model aktif (utama + 2 cadangan berbeda) di Google AI Studio
     const GEMINI_MODELS = [
@@ -715,6 +872,73 @@
       $("apiKeyInput").value = "";
       localStorage.removeItem(KEYS.apiKey);
       updateKeyStatus();
+    });
+
+    // Modal Pratinjau Buku Pedoman PDF (memuat iframe secara lazy saat pertama kali dibuka)
+    const manualUrls = resolveManualUrls(MANUAL_PDF_URL);
+    if ($("manualOpenTabLink") && manualUrls.openUrl) {
+      $("manualOpenTabLink").href = manualUrls.openUrl;
+    }
+    if ($("footerManualLink") && manualUrls.openUrl) {
+      $("footerManualLink").href = manualUrls.openUrl;
+    }
+    if ($("manualDownloadLink") && manualUrls.downloadUrl) {
+      $("manualDownloadLink").href = manualUrls.downloadUrl;
+      if (manualUrls.isExternal) {
+        $("manualDownloadLink").removeAttribute("download");
+        $("manualDownloadLink").setAttribute("target", "_blank");
+        $("manualDownloadLink").setAttribute("rel", "noopener noreferrer");
+      }
+    }
+
+    function openManualModal() {
+      const frame = $("manualPdfFrame");
+      const fallbackMsg = $("manualFallbackMsg");
+      const isCanvasOrBlob =
+        location.protocol === "blob:" ||
+        location.protocol === "data:" ||
+        location.hostname === "" ||
+        location.href.startsWith("about:");
+
+      if (isCanvasOrBlob && !manualUrls.isExternal) {
+        if (frame) frame.classList.add("hidden");
+        if (fallbackMsg) fallbackMsg.classList.remove("hidden");
+      } else {
+        if (fallbackMsg) fallbackMsg.classList.add("hidden");
+        if (frame) {
+          frame.classList.remove("hidden");
+          if (manualUrls.previewUrl && !frame.getAttribute("src")) {
+            frame.setAttribute("src", manualUrls.previewUrl);
+          }
+        }
+      }
+      $("manualModal").classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeManualModal() {
+      $("manualModal").classList.add("hidden");
+      document.body.style.overflow = "";
+    }
+
+    $("openManualBtn").addEventListener("click", openManualModal);
+    $("closeManualBtn").addEventListener("click", closeManualModal);
+    $("manualModal").addEventListener("click", (e) => {
+      if (e.target === $("manualModal")) closeManualModal();
+    });
+    $("footerManualLink").addEventListener("click", (e) => {
+      // Tetap izinkan Ctrl/Cmd/Shift+Klik untuk langsung membuka di tab baru
+      if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+      e.preventDefault();
+      openManualModal();
+    });
+
+    // Tutup modal dengan tombol Escape
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        if (!$("manualModal").classList.contains("hidden")) closeManualModal();
+        if (!$("apiKeyModal").classList.contains("hidden")) $("apiKeyModal").classList.add("hidden");
+      }
     });
 
     // Penghitung Karakter & Kata
